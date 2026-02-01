@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equilibrio sul Piano Inclinato - Corso di Fisica</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier Prime', 'Courier New', monospace;
+            background: 
+                radial-gradient(circle at 15% 20%, rgba(101, 67, 33, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(101, 67, 33, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(139, 90, 43, 0.05) 0%, transparent 60%),
+                linear-gradient(135deg, #f4e4c1 0%, #e8d4b0 25%, #d9bc8c 50%, #e8d4b0 75%, #f4e4c1 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(101, 67, 33, 0.03) 1px, rgba(101, 67, 33, 0.03) 2px),
+                repeating-linear-gradient(90deg, transparent, transparent 1px, rgba(101, 67, 33, 0.02) 1px, rgba(101, 67, 33, 0.02) 2px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(ellipse at 10% 15%, rgba(139, 90, 43, 0.08) 0%, transparent 30%),
+                radial-gradient(ellipse at 90% 85%, rgba(160, 120, 70, 0.06) 0%, transparent 25%),
+                radial-gradient(ellipse at 30% 70%, rgba(139, 90, 43, 0.05) 0%, transparent 20%),
+                radial-gradient(ellipse at 70% 30%, rgba(160, 120, 70, 0.07) 0%, transparent 25%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .gear {
+            position: fixed;
+            color: rgba(139, 90, 43, 0.15);
+            font-size: 120px;
+            animation: rotate 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .gear1 { top: 5%; left: 3%; animation-duration: 25s; }
+        .gear2 { top: 60%; right: 5%; font-size: 150px; animation-duration: 30s; animation-direction: reverse; }
+        .gear3 { bottom: 10%; left: 8%; font-size: 90px; animation-duration: 20s; animation-direction: reverse; }
+        .gear4 { top: 30%; right: 15%; font-size: 70px; animation-duration: 18s; }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            background: linear-gradient(135deg, rgba(232, 212, 176, 0.95) 0%, rgba(217, 188, 140, 0.95) 100%);
+            border: 6px solid #8b5a2b;
+            box-shadow: 
+                0 0 0 2px #654321,
+                0 0 0 4px #8b5a2b,
+                0 20px 50px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 0 100px rgba(139, 90, 43, 0.08);
+            padding: 50px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .rivet {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle, #8b6914 0%, #5d4610 100%);
+            border-radius: 50%;
+            border: 2px solid #654321;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .rivet::before, .rivet::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 6px;
+            height: 2px;
+            background: #654321;
+        }
+
+        .rivet::before { transform: translate(-50%, -50%); }
+        .rivet::after { transform: translate(-50%, -50%) rotate(90deg); }
+
+        .rivet-tl { top: 25px; left: 25px; }
+        .rivet-tr { top: 25px; right: 25px; }
+        .rivet-bl { bottom: 25px; left: 25px; }
+        .rivet-br { bottom: 25px; right: 25px; }
+
+        .metal-strip {
+            position: absolute;
+            background: linear-gradient(90deg, #8b6914 0%, #b8860b 50%, #8b6914 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .metal-strip-top { top: 0; left: 0; right: 0; height: 6px; }
+        .metal-strip-bottom { bottom: 0; left: 0; right: 0; height: 6px; }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 4px solid #8b5a2b;
+            box-shadow: 0 2px 0 rgba(139, 90, 43, 0.3);
+        }
+
+        h1 {
+            font-family: 'IM Fell English', serif;
+            font-size: 2.8em;
+            color: #4a3020;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2), 0 0 20px rgba(139, 90, 43, 0.2);
+            font-style: italic;
+            letter-spacing: 3px;
+        }
+
+        h1::before { content: '⚙ '; font-style: normal; color: #8b5a2b; }
+        h1::after { content: ' ⚙'; font-style: normal; color: #8b5a2b; }
+
+        .subtitle {
+            font-size: 1.1em;
+            color: #6d4a2a;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        /* Toggle modalità stile switch */
+        .mode-toggle-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .mode-switch {
+            position: relative;
+            display: inline-flex;
+            background: linear-gradient(135deg, #8b6914 0%, #b8860b 100%);
+            border: 3px solid #654321;
+            border-radius: 30px;
+            padding: 5px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .mode-switch input {
+            display: none;
+        }
+
+        .mode-switch label {
+            font-family: 'Special Elite', monospace;
+            padding: 10px 25px;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.3s;
+            font-size: 1em;
+            color: #fff8e7;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            user-select: none;
+        }
+
+        .mode-switch input:not(:checked) + label:first-of-type,
+        .mode-switch input:checked ~ label:last-of-type {
+            background: linear-gradient(135deg, rgba(212, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            color: #4a3020;
+            text-shadow: none;
+        }
+
+        .mode-icon {
+            font-size: 1.5em;
+        }
+
+        .canvas-container {
+            background: linear-gradient(135deg, rgba(255, 248, 230, 0.6) 0%, rgba(245, 235, 210, 0.6) 100%);
+            border: 4px solid #8b5a2b;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1), 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        #canvas {
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(180deg, rgba(255, 250, 240, 0.9) 0%, rgba(250, 240, 220, 0.9) 100%);
+            position: relative;
+            border: 2px solid #a0774a;
+            border-radius: 4px;
+            cursor: grab;
+            display: block;
+        }
+
+        #canvas.dragging {
+            cursor: grabbing;
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        button {
+            font-family: 'Special Elite', monospace;
+            background: linear-gradient(135deg, #b8860b 0%, #8b6914 100%);
+            color: #fff8e7;
+            border: 3px solid #654321;
+            padding: 15px 30px;
+            font-size: 1em;
+            cursor: pointer;
+            box-shadow: 
+                0 4px 0 #5d4610,
+                0 6px 15px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            border-radius: 6px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 0 #5d4610,
+                0 8px 20px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 
+                0 2px 0 #5d4610,
+                0 4px 10px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .answer-panel {
+            background: linear-gradient(135deg, rgba(232, 212, 176, 0.8) 0%, rgba(217, 188, 140, 0.8) 100%);
+            border: 3px solid #8b5a2b;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            font-family: 'IM Fell English', serif;
+            color: #4a3020;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #8b5a2b;
+            padding-bottom: 8px;
+        }
+
+        .answer-options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .answer-option {
+            background: linear-gradient(135deg, rgba(255, 248, 230, 0.8) 0%, rgba(245, 235, 210, 0.8) 100%);
+            border: 3px solid #a0774a;
+            border-radius: 6px;
+            padding: 20px 15px;
+            cursor: grab;
+            transition: all 0.2s;
+            user-select: none;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .answer-option:hover {
+            background: linear-gradient(135deg, rgba(212, 165, 32, 0.3) 0%, rgba(184, 134, 11, 0.3) 100%);
+            border-color: #8b6914;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .answer-option.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .arrow-label {
+            font-size: 1em;
+            font-weight: bold;
+            color: #4a3020;
+            white-space: nowrap;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+            font-size: 1.1em;
+        }
+
+        .message.success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 2px solid #4caf50;
+            color: #2e7d32;
+            display: block;
+        }
+
+        .message.error {
+            background: rgba(244, 67, 54, 0.2);
+            border: 2px solid #f44336;
+            color: #c62828;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px 15px;
+                margin: 20px auto;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .gear {
+                font-size: 80px;
+            }
+
+            #canvas {
+                height: 400px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .answer-options {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .answer-option {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Ingranaggi animati -->
+    <div class="gear gear1">⚙</div>
+    <div class="gear gear2">⚙</div>
+    <div class="gear gear3">⚙</div>
+    <div class="gear gear4">⚙</div>
+    
+    <div class="container" id="mainContainer">
+        <!-- Rivetti decorativi -->
+        <div class="rivet rivet-tl"></div>
+        <div class="rivet rivet-tr"></div>
+        <div class="rivet rivet-bl"></div>
+        <div class="rivet rivet-br"></div>
+        
+        <!-- Strisce metalliche -->
+        <div class="metal-strip metal-strip-top"></div>
+        <div class="metal-strip metal-strip-bottom"></div>
+        
+        <!-- Header -->
+        <header>
+            <h1>Equilibrio sul Piano Inclinato</h1>
+            <div class="subtitle">I.C. "C.Puddu", Corso di Fisica - prof. El Basri</div>
+            <div class="subtitle">Trova la forza equilibrante</div>
+            
+            <!-- Toggle modalità stile switch -->
+            <div class="mode-toggle-container">
+                <span class="mode-icon">🎓</span>
+                <div class="mode-switch">
+                    <input type="checkbox" id="modeToggle" onchange="toggleMode()">
+                    <label for="modeToggle">Maestro</label>
+                    <label for="modeToggle">Apprendista</label>
+                </div>
+                <span class="mode-icon">⚙</span>
+            </div>
+        </header>
+
+        <!-- Input massa opzionale -->
+        <div class="answer-panel" style="margin-bottom: 20px;">
+            <h3>Dati (opzionali):</h3>
+            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                <label style="font-weight: bold; color: #4a3020;">
+                    Massa (kg): 
+                    <input type="number" id="massInput" step="0.1" min="0" 
+                           style="width: 100px; padding: 8px; border: 2px solid #8b5a2b; border-radius: 4px; 
+                                  font-family: 'Courier Prime', monospace; font-size: 1em; margin-left: 10px;">
+                </label>
+                <button onclick="updateMass()" style="padding: 10px 20px; font-size: 0.9em;">Aggiorna</button>
+            </div>
+        </div>
+
+        <!-- Canvas -->
+        <div class="canvas-container">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <!-- Opzioni di risposta -->
+        <div class="answer-panel">
+            <h3>Trascina la forza equilibrante sull'oggetto:</h3>
+            <div class="answer-options" id="answerOptions"></div>
+        </div>
+
+        <!-- Controlli -->
+        <div class="controls">
+            <button onclick="checkAnswer()">Verifica</button>
+            <button onclick="generateExercise()">Nuovo Esercizio</button>
+        </div>
+
+        <!-- Messaggio -->
+        <div class="message" id="message"></div>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let canvasWidth, canvasHeight;
+        
+        // Parametri del piano inclinato (in metri)
+        let baseLength_m, heightLength_m; // Dimensioni reali in metri
+        let angle;
+        
+        // Coordinate per il disegno (in pixel)
+        let planeStartX, planeStartY;
+        let planeEndX, planeEndY;
+        let planeTopX, planeTopY;
+        let scale_px; // Scala per il disegno
+        
+        // Oggetto e forze
+        let objectX, objectY;
+        let mass;
+        let weightForce; // Forza peso in Newton
+        let parallelForce; // Componente parallela
+        let correctAnswer;
+        let answerOptions = [];
+        let selectedAnswer = null;
+        let draggedAnswer = null;
+        let showEquilibrating = false;
+        let apprenticeMode = false; // false = Maestro (default), true = Apprendista
+
+        const g = 10; // m/s² (approssimazione)
+
+        function initCanvas() {
+            canvasWidth = canvas.offsetWidth;
+            canvasHeight = canvas.offsetHeight;
+            canvas.width = canvasWidth;
+            canvas.height = canvasHeight;
+        }
+
+        function generateExercise() {
+            showEquilibrating = false;
+            
+            // Genera dimensioni casuali per i cateti in metri
+            baseLength_m = (Math.random() * 4 + 2).toFixed(1); // 2.0 - 6.0 metri (base orizzontale)
+            heightLength_m = (Math.random() * 2 + 1).toFixed(1); // 1.0 - 3.0 metri (altezza verticale)
+            baseLength_m = parseFloat(baseLength_m);
+            heightLength_m = parseFloat(heightLength_m);
+            
+            // Calcola la lunghezza dell'ipotenusa (rampa) - QUESTA È "l" nella formula!
+            const hypotenuseLength_m = Math.sqrt(baseLength_m * baseLength_m + heightLength_m * heightLength_m);
+            
+            // Calcola l'angolo
+            angle = Math.atan(heightLength_m / baseLength_m);
+            
+            // Calcola la scala per far occupare tutto il canvas
+            const margin = 80;
+            const availableWidth = canvasWidth - 2 * margin;
+            const availableHeight = canvasHeight - 2 * margin;
+            
+            // Determina la scala in base al cateto più grande
+            const scaleByBase = availableWidth / baseLength_m;
+            const scaleByHeight = availableHeight / heightLength_m;
+            scale_px = Math.min(scaleByBase, scaleByHeight) * 0.8; // 0.8 per lasciare spazio ai vettori
+            
+            // Posiziona il piano inclinato centrato
+            const baseLength_px = baseLength_m * scale_px;
+            const heightLength_px = heightLength_m * scale_px;
+            
+            planeStartX = (canvasWidth - baseLength_px) / 2;
+            planeStartY = canvasHeight - margin;
+            planeEndX = planeStartX + baseLength_px;
+            planeEndY = planeStartY; // Base
+            planeTopX = planeEndX;
+            planeTopY = planeStartY - heightLength_px; // Vertice alto
+            
+            // Genera una massa casuale tale che il peso sia intero o con .5
+            const possibleWeights = [];
+            for (let w = 10; w <= 100; w += 5) {
+                possibleWeights.push(w);
+            }
+            weightForce = possibleWeights[Math.floor(Math.random() * possibleWeights.length)];
+            mass = weightForce / g;
+            
+            // Aggiorna l'input
+            document.getElementById('massInput').value = mass.toFixed(1);
+            
+            // Calcola la componente parallela usando la proporzione geometrica CORRETTA:
+            // P : P∥ = l : h  →  P∥ = P × h / l
+            // dove l = lunghezza ipotenusa (rampa), h = altezza verticale
+            parallelForce = Math.round(weightForce * heightLength_m / hypotenuseLength_m * 2) / 2; // Arrotonda a 0.5
+            correctAnswer = parallelForce;
+            
+            // Salva l'ipotenusa per il disegno delle dimensioni
+            window.hypotenuseLength_m = hypotenuseLength_m;
+            
+            // Posiziona l'oggetto a metà dell'ipotenusa, appoggiato su di essa
+            const objectRadius = 15; // Deve corrispondere al raggio in drawObject
+            const midT = 0.5;
+            const hypMidX = planeStartX + (planeTopX - planeStartX) * midT;
+            const hypMidY = planeStartY + (planeTopY - planeStartY) * midT;
+            
+            // Calcola il vettore perpendicolare all'ipotenusa che punta verso l'interno del triangolo
+            const hypDx = planeTopX - planeStartX;
+            const hypDy = planeTopY - planeStartY;
+            const hypLength = Math.sqrt(hypDx * hypDx + hypDy * hypDy);
+            
+            // Vettore perpendicolare (ruotato di 90° verso l'interno)
+            const perpDx = hypDy / hypLength;
+            const perpDy = -hypDx / hypLength;
+            
+            // Sposta il centro della sfera di una distanza pari al raggio
+            objectX = hypMidX + perpDx * objectRadius;
+            objectY = hypMidY + perpDy * objectRadius;
+            
+            // Genera 3-4 opzioni di risposta
+            const numOptions = Math.random() < 0.5 ? 3 : 4;
+            answerOptions = [correctAnswer];
+            
+            const possibleAnswers = [];
+            for (let f = 5; f <= 100; f += 5) {
+                if (f !== correctAnswer) {
+                    possibleAnswers.push(f);
+                }
+            }
+            
+            while (answerOptions.length < numOptions && possibleAnswers.length > 0) {
+                const idx = Math.floor(Math.random() * possibleAnswers.length);
+                answerOptions.push(possibleAnswers[idx]);
+                possibleAnswers.splice(idx, 1);
+            }
+            
+            // Mescola le opzioni
+            answerOptions.sort(() => Math.random() - 0.5);
+            
+            selectedAnswer = null;
+            updateAnswerOptions();
+            drawScene();
+            hideMessage();
+        }
+
+        function updateAnswerOptions() {
+            const container = document.getElementById('answerOptions');
+            container.innerHTML = '';
+            
+            answerOptions.forEach((value, index) => {
+                const div = document.createElement('div');
+                div.className = 'answer-option';
+                div.draggable = true;
+                div.dataset.value = value;
+                
+                // Crea l'etichetta sopra la freccia
+                const label = document.createElement('div');
+                label.className = 'arrow-label';
+                label.textContent = value + ' N';
+                div.appendChild(label);
+                
+                // Crea la freccia SVG proporzionale
+                const scale = 2; // pixel per Newton
+                const length = value * scale;
+                const arrowSize = 10;
+                const svgWidth = length + 20;
+                const svgHeight = 30;
+                
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('width', svgWidth);
+                svg.setAttribute('height', svgHeight);
+                svg.style.pointerEvents = 'none';
+                
+                const centerY = svgHeight / 2;
+                const startX = 10;
+                const endX = 10 + length;
+                
+                // Linea della freccia
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', startX);
+                line.setAttribute('y1', centerY);
+                line.setAttribute('x2', endX);
+                line.setAttribute('y2', centerY);
+                line.setAttribute('stroke', '#8b5a2b');
+                line.setAttribute('stroke-width', '3');
+                svg.appendChild(line);
+                
+                // Punta della freccia
+                const arrowHead = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                const points = `${endX},${centerY} ${endX - arrowSize},${centerY - arrowSize/2} ${endX - arrowSize},${centerY + arrowSize/2}`;
+                arrowHead.setAttribute('points', points);
+                arrowHead.setAttribute('fill', '#8b5a2b');
+                svg.appendChild(arrowHead);
+                
+                div.appendChild(svg);
+                
+                div.addEventListener('dragstart', handleDragStart);
+                div.addEventListener('dragend', handleDragEnd);
+                
+                container.appendChild(div);
+            });
+        }
+
+        function handleDragStart(e) {
+            draggedAnswer = parseFloat(e.target.dataset.value);
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        canvas.addEventListener('dragover', (e) => {
+            e.preventDefault();
+        });
+
+        canvas.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (draggedAnswer !== null) {
+                selectedAnswer = draggedAnswer;
+                drawScene();
+                draggedAnswer = null;
+            }
+        });
+
+        function drawScene() {
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            
+            // Disegna il piano inclinato
+            drawInclinedPlane();
+            
+            // Disegna le dimensioni dei cateti
+            drawDimensions();
+            
+            // Disegna l'oggetto
+            drawObject(objectX, objectY);
+            
+            // Disegna la forza peso
+            drawWeightVector(objectX, objectY, weightForce);
+            
+            // Disegna la componente parallela SOLO in modalità Apprendista
+            if (apprenticeMode) {
+                drawParallelComponent(objectX, objectY, parallelForce);
+            }
+            
+            // Disegna il vettore della risposta selezionata (se presente)
+            if (selectedAnswer !== null && !showEquilibrating) {
+                drawSelectedAnswer(objectX, objectY, selectedAnswer);
+            }
+            
+            // Disegna il vettore della risposta corretta (se verificata e corretta)
+            if (showEquilibrating && selectedAnswer !== null) {
+                drawEquilibratingForce(objectX, objectY, selectedAnswer);
+            }
+        }
+
+        function drawInclinedPlane() {
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 4;
+            ctx.fillStyle = 'rgba(139, 90, 43, 0.1)';
+            
+            ctx.beginPath();
+            ctx.moveTo(planeStartX, planeStartY); // Angolo retto (basso sinistra)
+            ctx.lineTo(planeEndX, planeEndY);     // Angolo basso destra
+            ctx.lineTo(planeTopX, planeTopY);     // Vertice alto
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        function drawDimensions() {
+            ctx.fillStyle = '#4a3020';
+            ctx.font = 'bold 18px Courier Prime';
+            ctx.textAlign = 'center';
+            
+            // Dimensione base (cateto orizzontale) - sotto
+            const baseText = `${baseLength_m} m`;
+            ctx.fillText(baseText, (planeStartX + planeEndX) / 2, planeStartY + 30);
+            
+            // Dimensione altezza (cateto verticale) - a destra
+            const heightText = `${heightLength_m} m`;
+            ctx.save();
+            ctx.translate(planeTopX + 50, (planeStartY + planeTopY) / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(heightText, 0, 0);
+            ctx.restore();
+            
+            // Dimensione ipotenusa (rampa) - vicino al vertice alto, leggermente spostata verso l'esterno
+            const hypText = `${window.hypotenuseLength_m.toFixed(1)} m`;
+            // Posizione a circa 1/4 dell'ipotenusa partendo dal vertice alto
+            const hypPosT = 0.25;
+            const hypLabelX = planeStartX + (planeTopX - planeStartX) * hypPosT;
+            const hypLabelY = planeStartY + (planeTopY - planeStartY) * hypPosT;
+            
+            ctx.save();
+            ctx.translate(hypLabelX - 40, hypLabelY);
+            ctx.rotate(-angle);
+            ctx.fillText(hypText, 0, 0);
+            ctx.restore();
+        }
+
+        function drawObject(x, y) {
+            const radius = 15;
+            const gradient = ctx.createRadialGradient(x - 5, y - 5, 2, x, y, radius);
+            gradient.addColorStop(0, '#d4a520');
+            gradient.addColorStop(0.5, '#b8860b');
+            gradient.addColorStop(1, '#8b6914');
+            
+            ctx.fillStyle = gradient;
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 3;
+            
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        function drawWeightVector(x, y, weight) {
+            const scale = 2; // pixel per Newton
+            const length = weight * scale;
+            
+            ctx.strokeStyle = '#c41e3a';
+            ctx.fillStyle = '#c41e3a';
+            ctx.lineWidth = 3;
+            
+            // Disegna la linea verticale verso il basso
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, y + length);
+            ctx.stroke();
+            
+            // Punta della freccia
+            const arrowSize = 10;
+            ctx.beginPath();
+            ctx.moveTo(x, y + length);
+            ctx.lineTo(x - arrowSize/2, y + length - arrowSize);
+            ctx.lineTo(x + arrowSize/2, y + length - arrowSize);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Etichetta
+            ctx.fillStyle = '#4a3020';
+            ctx.font = 'bold 16px Courier Prime';
+            ctx.textAlign = 'left';
+            ctx.fillText(`P = ${weight} N`, x + 10, y + length / 2);
+        }
+
+        function drawParallelComponent(x, y, force) {
+            const scale = 2; // pixel per Newton - DEVE ESSERE UGUALE a drawWeightVector
+            const length = force * scale;
+
+            // Direzione parallela all'ipotenusa VERSO IL BASSO (dall'alto verso l'angolo retto)
+            // L'ipotenusa va da (planeTopX, planeTopY) a (planeStartX, planeStartY)
+            const hypDx = planeStartX - planeTopX; // Verso l'angolo retto (basso sinistra)
+            const hypDy = planeStartY - planeTopY;
+            const hypLength = Math.sqrt(hypDx * hypDx + hypDy * hypDy);
+            
+            // Vettore unitario parallelo all'ipotenusa (verso il basso del piano)
+            const dx = hypDx / hypLength;
+            const dy = hypDy / hypLength;
+            
+            // Calcola il punto finale del vettore P∥
+            const endX = x + length * dx;
+            const endY = y + length * dy;
+            
+            ctx.strokeStyle = '#2e5090';
+            ctx.fillStyle = '#2e5090';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([8, 4]);
+            
+            // Disegna la linea parallela all'ipotenusa
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+            
+            ctx.setLineDash([]);
+            
+            // Punta della freccia
+            const arrowSize = 10;
+            const angle2 = Math.atan2(dy, dx);
+            
+            ctx.save();
+            ctx.translate(endX, endY);
+            ctx.rotate(angle2);
+            
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-arrowSize, -arrowSize/2);
+            ctx.lineTo(-arrowSize, arrowSize/2);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.restore();
+            
+            // AGGIUNGI: Disegna la proiezione CORRETTA di P su P∥ (perpendicolare a P∥)
+            // La proiezione deve collegare la punta di P con la punta di P∥
+            
+            // Punto finale di P (vettore peso verticale)
+            const weightScale = 2;
+            const weightLength = weightForce * weightScale;
+            const weightEndX = x;
+            const weightEndY = y + weightLength;
+            
+            // Punto finale di P∥ (già calcolato sopra)
+            // endX, endY
+            
+            ctx.strokeStyle = 'rgba(139, 90, 43, 0.6)'; // Marrone trasparente
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 4]);
+            
+            // Linea che collega la punta di P con la punta di P∥
+            ctx.beginPath();
+            ctx.moveTo(weightEndX, weightEndY);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+            
+            ctx.setLineDash([]);
+            
+            // Etichetta (senza valore)
+            ctx.fillStyle = '#4a3020';
+            ctx.font = 'bold 16px Courier Prime';
+            ctx.textAlign = 'center';
+            
+            // Posiziona l'etichetta perpendicolarmente al vettore
+            const labelDist = 20;
+            const perpDx = -dy; // Perpendicolare
+            const perpDy = dx;
+            const labelX = x + (length * dx) / 2 + perpDx * labelDist;
+            const labelY = y + (length * dy) / 2 + perpDy * labelDist;
+            
+            ctx.fillText('P∥ = ?', labelX, labelY);
+        }
+
+        function drawSelectedAnswer(x, y, force) {
+            const scale = 2; // pixel per Newton
+            const length = force * scale;
+            
+            // Direzione verso l'alto del piano (come la forza equilibrante)
+            const hypDx = planeTopX - planeStartX;
+            const hypDy = planeTopY - planeStartY;
+            const hypLength = Math.sqrt(hypDx * hypDx + hypDy * hypDy);
+            
+            const dx = hypDx / hypLength;
+            const dy = hypDy / hypLength;
+            
+            ctx.strokeStyle = '#ff9800'; // Arancione per indicare "in attesa di verifica"
+            ctx.fillStyle = '#ff9800';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([5, 5]);
+            
+            // Disegna la linea
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + length * dx, y + length * dy);
+            ctx.stroke();
+            
+            ctx.setLineDash([]);
+            
+            // Punta della freccia
+            const arrowSize = 10;
+            const angle2 = Math.atan2(dy, dx);
+            
+            ctx.save();
+            ctx.translate(x + length * dx, y + length * dy);
+            ctx.rotate(angle2);
+            
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-arrowSize, -arrowSize/2);
+            ctx.lineTo(-arrowSize, arrowSize/2);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.restore();
+            
+            // Etichetta
+            ctx.fillStyle = '#4a3020';
+            ctx.font = 'bold 16px Courier Prime';
+            ctx.textAlign = 'center';
+            
+            const labelDist = 20;
+            const perpDx = dy;
+            const perpDy = -dx;
+            const labelX = x + (length * dx) / 2 + perpDx * labelDist;
+            const labelY = y + (length * dy) / 2 + perpDy * labelDist;
+            
+            ctx.fillText(`${force} N`, labelX, labelY);
+        }
+
+        function drawEquilibratingForce(x, y, force) {
+            const scale = 2; // pixel per Newton
+            const length = force * scale;
+            
+            // Direzione opposta alla componente parallela (verso l'alto del piano)
+            // Opposta a (planeStartX - planeTopX, planeStartY - planeTopY)
+            const hypDx = planeTopX - planeStartX; // Verso il vertice alto
+            const hypDy = planeTopY - planeStartY;
+            const hypLength = Math.sqrt(hypDx * hypDx + hypDy * hypDy);
+            
+            // Vettore unitario opposto
+            const dx = hypDx / hypLength;
+            const dy = hypDy / hypLength;
+            
+            ctx.strokeStyle = '#4caf50';
+            ctx.fillStyle = '#4caf50';
+            ctx.lineWidth = 3;
+            
+            // Disegna la linea
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + length * dx, y + length * dy);
+            ctx.stroke();
+            
+            // Punta della freccia
+            const arrowSize = 10;
+            const angle2 = Math.atan2(dy, dx);
+            
+            ctx.save();
+            ctx.translate(x + length * dx, y + length * dy);
+            ctx.rotate(angle2);
+            
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-arrowSize, -arrowSize/2);
+            ctx.lineTo(-arrowSize, arrowSize/2);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.restore();
+            
+            // Etichetta
+            ctx.fillStyle = '#4a3020';
+            ctx.font = 'bold 16px Courier Prime';
+            ctx.textAlign = 'center';
+            
+            // Posiziona l'etichetta perpendicolarmente al vettore
+            const labelDist = 20;
+            const perpDx = dy; // Perpendicolare (opposta rispetto a P∥)
+            const perpDy = -dx;
+            const labelX = x + (length * dx) / 2 + perpDx * labelDist;
+            const labelY = y + (length * dy) / 2 + perpDy * labelDist;
+            
+            ctx.fillText(`Feq = ${force} N`, labelX, labelY);
+        }
+
+        function toggleMode() {
+            apprenticeMode = document.getElementById('modeToggle').checked;
+            drawScene();
+        }
+
+        function updateMass() {
+            const inputMass = parseFloat(document.getElementById('massInput').value);
+            if (inputMass > 0) {
+                mass = inputMass;
+                weightForce = mass * g;
+                
+                // Ricalcola la forza parallela usando la proporzione P:P∥ = l:h (l = ipotenusa)
+                const hypotenuseLength_m = Math.sqrt(baseLength_m * baseLength_m + heightLength_m * heightLength_m);
+                parallelForce = Math.round(weightForce * heightLength_m / hypotenuseLength_m * 2) / 2;
+                correctAnswer = parallelForce;
+                
+                // Rigenera le opzioni di risposta
+                const numOptions = answerOptions.length;
+                answerOptions = [correctAnswer];
+                
+                const possibleAnswers = [];
+                for (let f = 5; f <= 150; f += 5) {
+                    if (f !== correctAnswer) {
+                        possibleAnswers.push(f);
+                    }
+                }
+                
+                while (answerOptions.length < numOptions && possibleAnswers.length > 0) {
+                    const idx = Math.floor(Math.random() * possibleAnswers.length);
+                    answerOptions.push(possibleAnswers[idx]);
+                    possibleAnswers.splice(idx, 1);
+                }
+                
+                answerOptions.sort(() => Math.random() - 0.5);
+                
+                selectedAnswer = null;
+                showEquilibrating = false;
+                updateAnswerOptions();
+                drawScene();
+                hideMessage();
+            }
+        }
+
+        function checkAnswer() {
+            if (selectedAnswer === null) {
+                showMessage('⚠️ Seleziona una forza trascinandola sull\'oggetto!', 'error');
+                return;
+            }
+            
+            if (Math.abs(selectedAnswer - correctAnswer) < 0.1) {
+                showEquilibrating = true;
+                drawScene();
+                showMessage('🎉 Eccellente! Hai trovato la forza equilibrante corretta! La componente parallela della forza peso è ' + correctAnswer + ' N.', 'success');
+            } else {
+                showMessage('❌ Non è corretto. Rifletti: la forza equilibrante deve avere lo stesso modulo della componente parallela della forza peso. Riprova!', 'error');
+            }
+        }
+
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = 'message ' + type;
+            message.style.display = 'block';
+        }
+
+        function hideMessage() {
+            const message = document.getElementById('message');
+            message.className = 'message';
+            message.style.display = 'none';
+        }
+
+        // Inizializzazione
+        window.addEventListener('resize', () => {
+            initCanvas();
+            drawScene();
+        });
+
+        initCanvas();
+        generateExercise();
+    </script>
+</body>
+</html>
