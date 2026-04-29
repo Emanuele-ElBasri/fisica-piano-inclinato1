@@ -217,6 +217,7 @@
             width: 100%;
             height: 500px;
             background: linear-gradient(180deg, rgba(255, 250, 240, 0.9) 0%, rgba(250, 240, 220, 0.9) 100%);
+            touch-action: none;
             position: relative;
             border: 2px solid #a0774a;
             border-radius: 4px;
@@ -302,8 +303,9 @@
             border-radius: 6px;
             padding: 20px 15px;
             cursor: grab;
-            transition: all 0.2s;
+            transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
             user-select: none;
+            touch-action: none;
             position: relative;
             display: flex;
             flex-direction: column;
@@ -314,13 +316,30 @@
         .answer-option:hover {
             background: linear-gradient(135deg, rgba(212, 165, 32, 0.3) 0%, rgba(184, 134, 11, 0.3) 100%);
             border-color: #8b6914;
-            transform: translateY(-2px);
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
         }
 
         .answer-option.dragging {
-            opacity: 0.5;
+            opacity: 0.55;
             cursor: grabbing;
+        }
+
+        /* Elemento clone che segue il dito/cursore durante il drag */
+        #drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.85;
+            background: linear-gradient(135deg, rgba(212, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%);
+            border: 3px solid #654321;
+            border-radius: 6px;
+            padding: 12px 14px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+            transform: translate(-50%, -50%);
         }
 
         .arrow-label {
@@ -352,6 +371,10 @@
             border: 2px solid #f44336;
             color: #c62828;
             display: block;
+        }
+
+        #canvas.drag-over {
+            box-shadow: inset 0 0 0 4px #b8860b, inset 0 2px 10px rgba(0,0,0,0.1), 0 4px 15px rgba(0,0,0,0.2);
         }
 
         @media (max-width: 768px) {
@@ -393,6 +416,9 @@
     </style>
 </head>
 <body>
+    <!-- Ghost per drag touch/pointer -->
+    <div id="drag-ghost"></div>
+
     <!-- Ingranaggi animati -->
     <div class="gear gear1">⚙</div>
     <div class="gear gear2">⚙</div>
@@ -486,7 +512,6 @@
         let correctAnswer;
         let answerOptions = [];
         let selectedAnswer = null;
-        let draggedAnswer = null;
         let showEquilibrating = false;
         let apprenticeMode = false; // false = Maestro (default), true = Apprendista
 
@@ -607,7 +632,6 @@
             answerOptions.forEach((value, index) => {
                 const div = document.createElement('div');
                 div.className = 'answer-option';
-                div.draggable = true;
                 div.dataset.value = value;
                 
                 // Crea l'etichetta sopra la freccia
@@ -651,34 +675,98 @@
                 
                 div.appendChild(svg);
                 
-                div.addEventListener('dragstart', handleDragStart);
-                div.addEventListener('dragend', handleDragEnd);
+                div.addEventListener('pointerdown', handlePointerDown);
                 
                 container.appendChild(div);
             });
         }
 
-        function handleDragStart(e) {
-            draggedAnswer = parseFloat(e.target.dataset.value);
-            e.target.classList.add('dragging');
+        // ── Drag & Drop con Pointer Events (mouse + touch + penna) ──────────────
+        const ghost = document.getElementById('drag-ghost');
+        let activePointerEl = null;   // elemento sorgente
+        let activeDragValue = null;   // valore Newton trascinato
+        let pointerStarted = false;
+
+        function buildGhostContent(sourceEl) {
+            ghost.innerHTML = sourceEl.innerHTML;
+            // Usa display flex per copiare il layout dell'option
+            ghost.style.display = 'flex';
         }
 
-        function handleDragEnd(e) {
-            e.target.classList.remove('dragging');
+        function moveGhost(clientX, clientY) {
+            ghost.style.left = clientX + 'px';
+            ghost.style.top  = clientY + 'px';
         }
 
-        canvas.addEventListener('dragover', (e) => {
-            e.preventDefault();
-        });
+        function isOverCanvas(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return clientX >= rect.left && clientX <= rect.right &&
+                   clientY >= rect.top  && clientY <= rect.bottom;
+        }
 
-        canvas.addEventListener('drop', (e) => {
+        function handlePointerDown(e) {
+            // Solo pulsante sinistro del mouse, oppure touch/penna
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
             e.preventDefault();
-            if (draggedAnswer !== null) {
-                selectedAnswer = draggedAnswer;
-                drawScene();
-                draggedAnswer = null;
+            activePointerEl = e.currentTarget;
+            activeDragValue = parseFloat(activePointerEl.dataset.value);
+            pointerStarted = true;
+
+            buildGhostContent(activePointerEl);
+            moveGhost(e.clientX, e.clientY);
+            activePointerEl.classList.add('dragging');
+
+            // Cattura tutti i pointer events sul documento
+            document.addEventListener('pointermove', handlePointerMove, { passive: false });
+            document.addEventListener('pointerup',   handlePointerUp);
+            document.addEventListener('pointercancel', cancelDrag);
+        }
+
+        function handlePointerMove(e) {
+            if (!pointerStarted) return;
+            e.preventDefault();
+            moveGhost(e.clientX, e.clientY);
+
+            // Feedback visivo sul canvas
+            if (isOverCanvas(e.clientX, e.clientY)) {
+                canvas.classList.add('drag-over');
+            } else {
+                canvas.classList.remove('drag-over');
             }
-        });
+        }
+
+        function handlePointerUp(e) {
+            if (!pointerStarted) return;
+            ghost.style.display = 'none';
+            canvas.classList.remove('drag-over');
+
+            if (activePointerEl) activePointerEl.classList.remove('dragging');
+
+            if (isOverCanvas(e.clientX, e.clientY) && activeDragValue !== null) {
+                selectedAnswer = activeDragValue;
+                drawScene();
+                hideMessage();
+            }
+
+            cleanup();
+        }
+
+        function cancelDrag() {
+            ghost.style.display = 'none';
+            canvas.classList.remove('drag-over');
+            if (activePointerEl) activePointerEl.classList.remove('dragging');
+            cleanup();
+        }
+
+        function cleanup() {
+            activePointerEl = null;
+            activeDragValue = null;
+            pointerStarted  = false;
+            document.removeEventListener('pointermove', handlePointerMove);
+            document.removeEventListener('pointerup',   handlePointerUp);
+            document.removeEventListener('pointercancel', cancelDrag);
+        }
+        // ────────────────────────────────────────────────────────────────────────
 
         function drawScene() {
             ctx.clearRect(0, 0, canvasWidth, canvasHeight);
